@@ -67,6 +67,7 @@ function get-theme() {
   local C1="\033[36m"
   local C2="\033[35m"
   local C3="\033[32m"
+  local C4="\033[33m"
 
   local cursor_data
   cursor_data=$(get-cursor)
@@ -79,6 +80,17 @@ function get-theme() {
 
   local current_ghostty_font_size
   current_ghostty_font_size=$(ghostty +show-config | rg "font-size" | awk -F= '{print $2}' | head -n 1 | xargs)
+
+  local current_kitty_font=""
+  local current_kitty_font_size=""
+  if command -v kitty >/dev/null 2>&1; then
+    local kitty_info
+    kitty_info="$(kitty +runpy 'import os; from kitty.config import load_config; o = load_config(os.path.expanduser("~/.config/kitty/kitty.conf")); print(o.font_family); print(o.font_size)' 2>/dev/null)"
+    if [[ -n "$kitty_info" ]]; then
+      current_kitty_font="${kitty_info%%$'\n'*}"
+      current_kitty_font_size="${kitty_info##*$'\n'}"
+    fi
+  fi
 
   local fc_font_sans
   fc_font_sans=$(fc-match --format="%{family}\n" 'sans-serif')
@@ -106,6 +118,10 @@ function get-theme() {
   echo "${B}${C3}Ghostty${R}"
   echo "  Font:           $current_ghostty_font"
   echo "  Font Size:      $current_ghostty_font_size"
+  echo ""
+  echo "${B}${C4}Kitty${R}"
+  echo "  Font:           $current_kitty_font"
+  echo "  Font Size:      $current_kitty_font_size"
   echo ""
   echo "${B}Available Weights${R}"
   echo "$(check-font-weight)"
@@ -161,8 +177,39 @@ install-custom-bin() {
 }
 
 set-mono-font() {
-  local new_font="${1:-$(ls-font)}"
-  "$DOTFILES/scripts/setup-mono-font.sh" "$new_font"
+  local script="$DOTFILES/scripts/setup-mono-font.sh"
+  local new_font="${1:-}"
+
+  if [[ -n "$new_font" ]]; then
+    "$script" "$new_font"
+    return
+  fi
+
+  # live preview comeca desligado; ctrl-t liga/desliga enquanto navega
+  "$script" --live-reset >/dev/null 2>&1
+  new_font="$(
+    fc-list --format='%{family}\n' |
+      cut -d, -f1 |
+      sed '/^[[:space:]]*$/d' |
+      sort -u |
+      fzf \
+        --header='ctrl-t = live on/off | alt-t = aplica so a destacada | Enter = aplica | Esc = cancela' \
+        --bind="ctrl-t:execute-silent($script --live-toggle {})" \
+        --bind="alt-t:execute-silent($script --live-once {})" \
+        --bind="focus:execute-silent($script --live-apply {})" \
+        --preview-window=hidden \
+        --height=70% \
+        --prompt='fonte> '
+  )"
+  local rc=$?
+  if [[ $rc -eq 0 && -n "$new_font" ]]; then
+    "$script" --live-set "$new_font" >/dev/null 2>&1
+    "$script" --live-keep >/dev/null 2>&1
+  else
+    "$script" --live-reset >/dev/null 2>&1
+    return $rc
+  fi
+  "$script" "$new_font"
 }
 
 set-cursor-theme() {
