@@ -26,9 +26,15 @@ case "$ACTION" in
     on_file="$state_dir/mono-font-live.on"
     bak_file="$state_dir/mono-font-live-${live_term}.conf.bak"
 
+    if command -v flock >/dev/null 2>&1; then
+      mkdir -p "$state_dir"
+      exec 9>"$state_dir/mono-font-live.lock"
+      flock -x 9
+    fi
+
     live_config() {
       case "$live_term" in
-        kitty) printf '%s\n' "$HOME/.config/kitty/kitty.conf" ;;
+        kitty) printf '%s\n' "$HOME/.config/kitty/font-live.conf" ;;
         ghostty) printf '%s\n' "$HOME/.config/ghostty/config" ;;
         *) return 1 ;;
       esac
@@ -43,17 +49,14 @@ case "$ACTION" in
     live_write() {
       local cfg src font="$1"
       cfg="$(live_config)" || return 0
-      src="$(mktemp)"
-      cp "$cfg" "$src"
-      case "$live_term" in
-        kitty)
-          awk -v f="$font" '/^[[:space:]]*font_family[[:space:]]+/ { print "font_family " f; found=1; next } { print }' "$src" >"$cfg"
-          ;;
-        ghostty)
-          awk -v f="$font" '/^[[:space:]]*font-family[[:space:]]*=/ && !found { print "font-family=" f; found=1; next } { print }' "$src" >"$cfg"
-          ;;
-      esac
-      rm -f "$src"
+      if [ "$live_term" = kitty ]; then
+        printf 'font_family %s\n' "$font" >"$cfg"
+      else
+        src="$(mktemp)"
+        cp "$cfg" "$src"
+        awk -v f="$font" '/^[[:space:]]*font-family[[:space:]]*=/ && !found { print "font-family=" f; found=1; next } { print }' "$src" >"$cfg"
+        rm -f "$src"
+      fi
       live_reload
     }
 
@@ -117,7 +120,7 @@ esac
 new_mono_font="${1:-}"
 
 if [ -z "$new_mono_font" ]; then
-  echo "Usage: set-mono-font.sh 'Font Name'"
+  echo "Usage: setup-mono-font.sh 'Font Name'" >&2
   exit 1
 fi
 
@@ -141,11 +144,12 @@ if [ -z "$current_mono_font" ]; then
   exit 1
 fi
 
-echo
-echo "=============================================================="
-echo "==> Mono font change: ${current_mono_font} -> ${new_mono_font}"
-echo "=============================================================="
-echo
+kitty_live_conf="$DOTFILES/dotconfig/kitty/font-live.conf"
+if [ -f "$kitty_live_conf" ]; then
+  printf 'font_family %s\n' "$new_mono_font" >"$kitty_live_conf"
+fi
+
+printf '==> Mono font change: %s -> %s\n\n' "$current_mono_font" "$new_mono_font"
 
 sudo -v
 

@@ -59,6 +59,26 @@ echo "==> Apps in .config"
 
 link_dir ghostty
 link_dir kitty
+
+# kitty generated files: ignored by git, so style.sh and the font preview never dirty the repo
+# seed them from the current settings instead of hardcoded names
+palette="$(awk -F"'" '/^palette[[:space:]]*=/ { gsub(/_/, "-", $2); print $2; exit }' "$DOTFILES_DIR/starship.toml" 2>/dev/null || true)"
+theme_src="$DOTFILES_DIR/kitty/themes/${palette}.conf"
+if [ ! -f "$theme_src" ]; then
+  theme_src="$(find "$DOTFILES_DIR/kitty/themes" -maxdepth 1 -name '*.conf' -print -quit 2>/dev/null)"
+fi
+if [ -n "$theme_src" ] && [ ! -f "$DOTFILES_DIR/kitty/theme.conf" ]; then
+  cp "$theme_src" "$DOTFILES_DIR/kitty/theme.conf"
+fi
+
+font="$(gsettings get org.gnome.desktop.interface monospace-font-name 2>/dev/null || true)"
+font="${font//\'/}"
+font="${font% [0-9]*}"
+[ -n "$font" ] || font="$(fc-match --format='%{family}\n' monospace 2>/dev/null | head -1)"
+if [ -n "$font" ] && [ ! -f "$DOTFILES_DIR/kitty/font-live.conf" ]; then
+  printf 'font_family %s\n' "$font" >"$DOTFILES_DIR/kitty/font-live.conf"
+fi
+
 link_dir nvim
 link_dir tmux
 link_dir yazi
