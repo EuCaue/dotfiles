@@ -1,6 +1,6 @@
 # qt
 #  TODO: add support for dark light mode
-THEME_FILE="$HOME/.local/state/style-switch/theme"
+THEME_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/style-switch/theme"
 if [[ -f "$THEME_FILE" ]]; then
   export THEME=$(<"$THEME_FILE")
 else
@@ -20,7 +20,7 @@ export DOTFILES="$HOME/dotfiles"
 export MOZ_ENABLE_WAYLAND=1
 
 # Exporting the default $EDITOR
-export EDITOR=$(command -v nvim)
+export EDITOR="$(command -v nvim || true)"
 export VISUAL=$EDITOR
 
 # Increase zoxide limit
