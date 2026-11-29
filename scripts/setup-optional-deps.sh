@@ -10,8 +10,8 @@ OPCONFIG="$DOTFILES/dotconfig/opencode"
 
 ENTRIES=(
   'bun|bun install|install'
-  'ocuser|npm -g install open-computer-use@1.1.6|install'
-  'playwright|npx --yes playwright@1.65.1 install chromium|install'
+  'ocuser|npm -g install open-computer-use|install'
+  'playwright|npx --yes playwright install chromium|install'
   'rtk|rtk plugin and binary|warn'
   'browse|browse MCP binary|warn'
   'shadcn|shadcn MCP (bunx on demand)|warn'
@@ -22,8 +22,8 @@ ENTRIES=(
 warn_for() {
   case "$1" in
     bun)        echo "[warn] bun: install bun, then run 'bun install' in $OPCONFIG" ;;
-    ocuser)     echo "[warn] open-computer-use MCP: npm -g install open-computer-use@1.1.6" ;;
-    playwright) echo "[warn] playwright chromium: npx --yes playwright@1.65.1 install chromium (system libs may still need playwright install-deps)" ;;
+    ocuser)     echo "[warn] open-computer-use MCP: npm -g install open-computer-use" ;;
+    playwright) echo "[warn] playwright chromium: npx --yes playwright install chromium (system libs may still need playwright install-deps)" ;;
     rtk)        echo "[warn] rtk: install the rtk plugin and its binary" ;;
     browse)     echo "[warn] browse MCP: install the browse binary" ;;
     shadcn)     echo "[warn] shadcn MCP: bunx fetches it on demand, nothing to install" ;;
@@ -53,14 +53,14 @@ install_dep() {
       ;;
     ocuser)
       if command -v npm >/dev/null 2>&1; then
-        npm -g install open-computer-use@1.1.6
+        npm -g install open-computer-use
       else
         warn_for ocuser
       fi
       ;;
     playwright)
       if command -v npx >/dev/null 2>&1; then
-        npx --yes playwright@1.65.1 install chromium
+        npx --yes playwright install chromium
       else
         warn_for playwright
       fi
