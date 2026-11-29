@@ -98,7 +98,7 @@ CUSTOM_KEYS=(
   "open-browser:$BROWSER:<Super>b"
   "open-daily:$TERMINAL -e $HOME_DIR/dotfiles/scripts/open-daily.sh:<Super>t"
   "open-inbox:$TERMINAL -e $HOME_DIR/dotfiles/scripts/open-inbox.sh:<Super>i"
-  "zk-todo:$TERMINAL -e $HOME_DIR/dotfiles/scripts/zk-todo:<Super>o"
+  "zk-todo:$TERMINAL -e $HOME/Documents/zk/scripts/zk-todo:<Super>o"
   "open-iotas:flatpak run org.gnome.World.Iotas:<Super><Shift>i"
   "open-nautilus:$FILE_MANAGER:<Super>e"
   "open-neovim:$EDITOR_CMD:<Super>n"
