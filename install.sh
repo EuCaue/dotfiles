@@ -35,7 +35,10 @@ run setup-links.sh
 
 tpm_bin="$HOME/.config/tmux/plugins/tpm/bin/install_plugins"
 if [ -x "$tpm_bin" ]; then
-  "$tpm_bin" || true
+  export TMUX_PLUGIN_MANAGER_PATH="$HOME/.config/tmux/plugins/"
+  if ! "$tpm_bin"; then
+    echo -e "${RED}Warning:${NC} tmux plugin install failed; continuing anyway"
+  fi
 else
   echo -e "${RED}Warning:${NC} tmux plugin manager not found; skipping plugin install"
 fi
