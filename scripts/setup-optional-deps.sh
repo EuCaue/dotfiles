@@ -9,9 +9,9 @@ DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 OPCONFIG="$DOTFILES/dotconfig/opencode"
 
 ENTRIES=(
-  'bun|opencode node deps (bun install)|install'
-  'ocuser|open-computer-use MCP|install'
-  'playwright|playwright chromium|install'
+  'bun|bun install|install'
+  'ocuser|npm -g install open-computer-use@1.1.6|install'
+  'playwright|npx --yes playwright@1.65.1 install chromium|install'
   'rtk|rtk plugin and binary|warn'
   'browse|browse MCP binary|warn'
   'shadcn|shadcn MCP (bunx on demand)|warn'
@@ -22,8 +22,8 @@ ENTRIES=(
 warn_for() {
   case "$1" in
     bun)        echo "[warn] bun: install bun, then run 'bun install' in $OPCONFIG" ;;
-    ocuser)     echo "[warn] open-computer-use MCP: npm -g install open-computer-use" ;;
-    playwright) echo "[warn] playwright chromium: npx playwright install chromium" ;;
+    ocuser)     echo "[warn] open-computer-use MCP: npm -g install open-computer-use@1.1.6" ;;
+    playwright) echo "[warn] playwright chromium: npx --yes playwright@1.65.1 install chromium (system libs may still need playwright install-deps)" ;;
     rtk)        echo "[warn] rtk: install the rtk plugin and its binary" ;;
     browse)     echo "[warn] browse MCP: install the browse binary" ;;
     shadcn)     echo "[warn] shadcn MCP: bunx fetches it on demand, nothing to install" ;;
@@ -40,22 +40,27 @@ warn_for() {
 install_dep() {
   case "$1" in
     bun)
+      local bun_bin
       if command -v bun >/dev/null 2>&1; then
-        ( cd "$OPCONFIG" && bun install )
+        bun_bin=bun
+      elif [[ -x "$HOME/.bun/bin/bun" ]]; then
+        bun_bin="$HOME/.bun/bin/bun"
       else
         warn_for bun
+        return
       fi
+      ( cd "$OPCONFIG" && "$bun_bin" install )
       ;;
     ocuser)
       if command -v npm >/dev/null 2>&1; then
-        npm -g install open-computer-use
+        npm -g install open-computer-use@1.1.6
       else
         warn_for ocuser
       fi
       ;;
     playwright)
       if command -v npx >/dev/null 2>&1; then
-        npx playwright install chromium
+        npx --yes playwright@1.65.1 install chromium
       else
         warn_for playwright
       fi
