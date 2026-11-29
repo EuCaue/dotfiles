@@ -14,19 +14,24 @@
     "wrap": "word"
   },
   "session": {
-    "sidebar": "auto",
-    "scrollbar": false,
+    "sidebar": "hide",
+    "scrollbar": true,
     "thinking": "hide",
     "permissions": "autoaccept",
     "verbosity": "medium"
   },
   "animations": true,
   "tabs": {
-    "indicators": "status"
+    "indicators": "status",
+    "mode": "auto"
   },
   "prompt": {
     "editor": true,
     "paste": "compact",
     "image_preview": true
-  }
+  },
+  "terminal": {
+    "copy": "manual"
+  },
+  "mouse": true
 }

@@ -1,4 +1,6 @@
 #!/usr/bin/env zsh
+set -e
+set -o pipefail
 
 # === Defaults ===
 
@@ -16,7 +18,7 @@ DEFAULT_BACKGROUND_DARK="$XDG_PICTURES_DIR/wallpapers/wallhaven-qrlwql.png"
 DEFAULT_BRIGHTNESS_DARK=70
 
 # files
-STATE_DIR="$HOME/.local/state/style-switch"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/style-switch"
 LOG_FILE="$HOME/.local/share/style-switch.log"
 THEME_FILE="$STATE_DIR/theme"
 FLAG_FILE="$STATE_DIR/has_run"
@@ -56,6 +58,11 @@ if [[ "$MODE" == "--save-current-cursor" ]]; then
   exit 0
 fi
 
+if [[ "$MODE" != "dark" && "$MODE" != "light" ]]; then
+  echo "Usage: style <light|dark> [--cursor THEME] [--size NUM] [--brightness NUM] [--background PATH]" >&2
+  exit 1
+fi
+
 mkdir -p "$STATE_DIR"
 echo "$MODE" >"$THEME_FILE"
 
@@ -87,7 +94,7 @@ while [[ $# -gt 0 ]]; do
     shift 2
     ;;
   *)
-    echo "⚠️  Unknown option: $1" >&2
+    echo "==> Unknown option: $1" >&2
     shift
     ;;
   esac
@@ -97,7 +104,6 @@ done
 CURRENT_MODE=$(gsettings get org.gnome.desktop.interface color-scheme | grep -q "dark" && echo "dark" || echo "light")
 CURRENT_CURSOR=$(gsettings get org.gnome.desktop.interface cursor-theme | tr -d "'")
 CURRENT_SIZE=$(gsettings get org.gnome.desktop.interface cursor-size)
-CURRENT_BACKGROUND=$(gsettings get org.gnome.desktop.background picture-uri | sed "s/'//g" | sed "s/file:\/\///")
 CURRENT_BRIGHTNESS=$(ddcutil --display 1 getvcp 10 2>/dev/null | grep -o 'current value = *[0-9]*' | grep -o '[0-9]*$' || echo "unknown")
 STATE_FILE=$(get_cursor_state_file "$MODE")
 
@@ -134,7 +140,7 @@ log() {
 log "Mode: $CURRENT_MODE → $MODE"
 log "Cursor: $CURRENT_CURSOR → $CURSOR"
 log "Cursor Size: $CURRENT_SIZE → $SIZE"
-log "Background: $CURRENT_BACKGROUND → $BACKGROUND"
+# --background is still not applied (see the commented picture-uri lines); don't log it as applied
 log "Brightness: ${CURRENT_BRIGHTNESS}% → ${BRIGHTNESS}%"
 log "-----------------------------------------------------------"
 
@@ -148,8 +154,10 @@ if [[ "$MODE" == "dark" ]]; then
   # gsettings set org.gnome.desktop.background picture-uri-dark "file://$BACKGROUND"
   sed -i 's/^opt\.background = "light"$/opt.background = "dark"/' "$HOME/.config/nvim/lua/user/core/options.lua"
   sed -i "s/^palette = 'adwaita_light'\$/palette = 'adwaita_dark'/" "$HOME/dotfiles/dotconfig/starship.toml"
-  ddcutil --display 1 setvcp 10 "${BRIGHTNESS}"
-  notify-send "Dark mode activated"
+  cp "$HOME/dotfiles/dotconfig/kitty/themes/adwaita-dark.conf" "$HOME/dotfiles/dotconfig/kitty/theme.conf"
+  pkill -USR1 -x kitty 2>/dev/null || true
+  if command -v ddcutil >/dev/null 2>&1; then ddcutil --display 1 setvcp 10 "${BRIGHTNESS}" || true; fi
+  notify-send "Dark mode activated" || true
 else
   echo "☀️  Switching to light mode..."
   gsettings set org.gnome.desktop.interface color-scheme "'prefer-light'"
@@ -159,15 +167,24 @@ else
   # gsettings set org.gnome.desktop.background picture-uri "file://$BACKGROUND"
   sed -i 's/^opt\.background = "dark"$/opt.background = "light"/' "$HOME/.config/nvim/lua/user/core/options.lua"
   sed -i "s/^palette = 'adwaita_dark'\$/palette = 'adwaita_light'/" "$HOME/dotfiles/dotconfig/starship.toml"
-  ddcutil --display 1 setvcp 10 "${BRIGHTNESS}"
-  notify-send "Light mode activated"
+  cp "$HOME/dotfiles/dotconfig/kitty/themes/adwaita-light.conf" "$HOME/dotfiles/dotconfig/kitty/theme.conf"
+  pkill -USR1 -x kitty 2>/dev/null || true
+  if command -v ddcutil >/dev/null 2>&1; then ddcutil --display 1 setvcp 10 "${BRIGHTNESS}" || true; fi
+  notify-send "Light mode activated" || true
 fi
 
 if command -v tmux >/dev/null; then
-  tmux set-environment -g FZF_DEFAULT_OPTS "$FZF_DEFAULT_OPTS"
-  tmux set-environment -g BAT_THEME "$BAT_THEME"
+  # tmux 3.8+ cacheia o tema detectado no start; força o modo atual
+  tmux set-option -g theme "$MODE" 2>/dev/null || true
+  tmux set-environment -g FZF_DEFAULT_OPTS "${FZF_DEFAULT_OPTS:-}" || true
+  tmux set-environment -g BAT_THEME "${BAT_THEME:-}" || true
 
-  tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{pane_current_command}' |
+  { tmux list-clients -F '#{client_tty}' 2>/dev/null || true; } |
+    while read -r client; do
+      tmux refresh-client -t "$client" -S 2>/dev/null || true
+    done
+
+  { tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{pane_current_command}' 2>/dev/null || true; } |
     while read -r entry; do
       pane="${entry%% *}"
       cmd="${entry##* }"

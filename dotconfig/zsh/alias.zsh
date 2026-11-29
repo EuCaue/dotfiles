@@ -48,13 +48,14 @@ alias ls-font='fc-list --format="%{family}\\n" | cut -d , -f 1 | sort | uniq | f
 function set-ghostty-font() {
   if command -v ghostty >/dev/null 2>&1; then
     local cfg="$HOME/.config/ghostty/config"
-    local current=$(ghostty +show-config | rg "font-family" | awk -F= '{print $2}' | head -n 1 | xargs)
+    local current="$(ghostty +show-config | rg "font-family" | awk -F= '{print $2}' | head -n 1 | xargs)"
     local new="$(ls-font)"
+    local B="\033[1m" R="\033[0m"
     [ -n "$new" ] && sed -i "s|font-family=$current|font-family=$new|" "$cfg"
-    echo "Current font: $current\nNew Font: $new"
-    echo "${B}Available Weights${R}"
-    echo "$(check-font-weight)"
-    echo "$(check-font-features)"
+    printf 'Current font: %s\nNew Font: %s\n' "$current" "$new"
+    printf '%sAvailable Weights%s\n' "$B" "$R"
+    check-font-weight
+    check-font-features
     echo ""
   else
     echo "ghostty not found in PATH: $PATH"
@@ -67,51 +68,59 @@ function get-theme() {
   local C1="\033[36m"
   local C2="\033[35m"
   local C3="\033[32m"
+  local C4="\033[33m"
 
-  local cursor_data
-  cursor_data=$(get-cursor)
+  local theme size
+  theme="$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'")"
+  size="$(gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null | tr -d "'")"
 
-  size=${cursor_data##* }
-  theme=${cursor_data% $size}
+  local current_ghostty_font="n/a"
+  local current_ghostty_font_size="n/a"
+  if command -v ghostty >/dev/null 2>&1; then
+    local ghostty_config
+    ghostty_config="$(ghostty +show-config 2>/dev/null)"
+    current_ghostty_font="$(printf '%s\n' "$ghostty_config" | awk -F= '/font-family[[:space:]]*=/ { gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit }')"
+    current_ghostty_font_size="$(printf '%s\n' "$ghostty_config" | awk -F= '/font-size[[:space:]]*=/ { gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit }')"
+    [[ -z "$current_ghostty_font" ]] && current_ghostty_font="n/a"
+    [[ -z "$current_ghostty_font_size" ]] && current_ghostty_font_size="n/a"
+  fi
 
-  local current_ghostty_font
-  current_ghostty_font=$(ghostty +show-config | rg "font-family" | awk -F= '{print $2}' | head -n 1 | xargs)
+  local current_kitty_font=""
+  local current_kitty_font_size=""
+  if command -v kitty >/dev/null 2>&1; then
+    local kitty_info
+    kitty_info="$(kitty +runpy 'import os; from kitty.config import load_config; o = load_config(os.path.expanduser("~/.config/kitty/kitty.conf")); print(o.font_family); print(o.font_size)' 2>/dev/null)"
+    if [[ -n "$kitty_info" ]]; then
+      current_kitty_font="${kitty_info%%$'\n'*}"
+      current_kitty_font_size="${kitty_info##*$'\n'}"
+    fi
+  fi
 
-  local current_ghostty_font_size
-  current_ghostty_font_size=$(ghostty +show-config | rg "font-size" | awk -F= '{print $2}' | head -n 1 | xargs)
-
-  local fc_font_sans
-  fc_font_sans=$(fc-match --format="%{family}\n" 'sans-serif')
-
-  local fc_font_mono
-  fc_font_mono=$(fc-match --format="%{family}\n" 'monospace')
-
-  local gsettings_font_sans
-  gsettings_font_sans=$(gsettings get org.gnome.desktop.interface font-name)
-
-  local gsettings_font_mono
-  gsettings_font_mono=$(gsettings get org.gnome.desktop.interface monospace-font-name)
+  local fc_font_sans fc_font_mono gsettings_font_sans gsettings_font_mono
+  fc_font_sans="$(fc-match --format="%{family}\n" 'sans-serif' 2>/dev/null || printf 'n/a\n')"
+  fc_font_mono="$(fc-match --format="%{family}\n" 'monospace' 2>/dev/null || printf 'n/a\n')"
+  gsettings_font_sans="$(gsettings get org.gnome.desktop.interface font-name 2>/dev/null || printf 'n/a\n')"
+  gsettings_font_mono="$(gsettings get org.gnome.desktop.interface monospace-font-name 2>/dev/null || printf 'n/a\n')"
 
   echo ""
   echo "${B}${C1}Cursor${R}"
-  echo "  Size:           $size"
-  echo "  Theme:          $theme"
+  printf '  %-16s %s\n' 'Size:' "$size" 'Theme:' "$theme"
   echo ""
   echo "${B}${C2}System Fonts${R}"
-  echo "  Sans (fc):      $fc_font_sans"
-  echo "  Mono (fc):      $fc_font_mono"
-  echo "  Sans (GNOME):  $gsettings_font_sans"
-  echo "  Mono (GNOME):  $gsettings_font_mono"
+  printf '  %-16s %s\n' 'Sans (fc):' "$fc_font_sans" 'Mono (fc):' "$fc_font_mono"
+  printf '  %-16s %s\n' 'Sans (GNOME):' "$gsettings_font_sans" 'Mono (GNOME):' "$gsettings_font_mono"
   echo ""
   echo "${B}${C3}Ghostty${R}"
-  echo "  Font:           $current_ghostty_font"
-  echo "  Font Size:      $current_ghostty_font_size"
+  printf '  %-16s %s\n' 'Font:' "$current_ghostty_font" 'Font Size:' "$current_ghostty_font_size"
+  echo ""
+  echo "${B}${C4}Kitty${R}"
+  printf '  %-16s %s\n' 'Font:' "$current_kitty_font" 'Font Size:' "$current_kitty_font_size"
   echo ""
   echo "${B}Available Weights${R}"
-  echo "$(check-font-weight)"
+  check-font-weight
   echo ""
   echo "${B}Available Font Features${R}"
-  echo "$(check-font-features)"
+  check-font-features
 }
 
 function install-custom-font() {
@@ -161,14 +170,45 @@ install-custom-bin() {
 }
 
 set-mono-font() {
-  local new_font="${1:-$(ls-font)}"
-  "$DOTFILES/scripts/setup-mono-font.sh" "$new_font"
+  local script="$DOTFILES/scripts/setup-mono-font.sh"
+  local new_font="${1:-}"
+
+  if [[ -n "$new_font" ]]; then
+    "$script" "$new_font"
+    return
+  fi
+
+  # live preview starts off; ctrl-t toggles it while browsing
+  "$script" --live-reset >/dev/null 2>&1
+  new_font="$(
+    fc-list --format='%{family}\n' |
+      cut -d, -f1 |
+      sed '/^[[:space:]]*$/d' |
+      sort -u |
+      fzf \
+        --header='ctrl-t = live on/off | alt-t = aplica so a destacada | Enter = aplica | Esc = cancela' \
+        --bind="ctrl-t:execute-silent($script --live-toggle {})" \
+        --bind="alt-t:execute-silent($script --live-once {})" \
+        --bind="focus:execute-silent($script --live-apply {})" \
+        --preview-window=hidden \
+        --height=70% \
+        --prompt='fonte> '
+  )"
+  local rc=$?
+  if [[ $rc -eq 0 && -n "$new_font" ]]; then
+    "$script" --live-set "$new_font" >/dev/null 2>&1
+    "$script" --live-keep >/dev/null 2>&1
+  else
+    "$script" --live-reset >/dev/null 2>&1
+    return $rc
+  fi
+  "$script" "$new_font"
 }
 
 set-cursor-theme() {
   local CURSOR_THEME="$1"
   local TARGET_MODE="$2"
-  [[ -z "$CURSOR_THEME" ]] && echo "Usage: set-cursor-theme <theme-name> [dark|light]" && return 1
+  [[ -z "$CURSOR_THEME" ]] && echo "Usage: set-cursor-theme <theme-name> [dark|light]" >&2 && return 1
 
   if [[ -n "$TARGET_MODE" ]]; then
     TARGET_MODE="${TARGET_MODE:l}"
@@ -177,7 +217,7 @@ set-cursor-theme() {
       echo "Error: second argument must be 'dark' or 'light' (got '$2')" >&2
       return 1
     fi
-    local STATE_DIR="$HOME/.local/state/style-switch"
+    local STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/style-switch"
     local state_file="$STATE_DIR/cursor-${TARGET_MODE}.env"
     mkdir -p "$STATE_DIR"
     local existing_size=""
@@ -227,7 +267,7 @@ EOF
 
 function set-cursor-size() {
   local CURSOR_SIZE="$1"
-  [[ -z "$CURSOR_SIZE" ]] && echo "Usage: set-cursor-size <size>" && return 1
+  [[ -z "$CURSOR_SIZE" ]] && echo "Usage: set-cursor-size <size>" >&2 && return 1
   local prev="$(get-cursor-size)"
 
   echo "Changing from cursor size $prev to $CURSOR_SIZE"
@@ -254,8 +294,8 @@ function update-cursor() {
 }
 alias get-cursor-theme='gsettings get org.gnome.desktop.interface cursor-theme'
 alias get-cursor-size='gsettings get org.gnome.desktop.interface cursor-size'
-alias check-font-weight='echo -e "\e[1mbold\e[0m"; echo -e "\e[3mitalic\e[0m"; echo -e "\e[4munderline\e[0m"; echo -e "\e[9mstrikethrough\e[0m"; echo -e "\e[31mHello World\e[0m"'
-alias test-font-weight='echo -e "\e[1mbold\e[0m"; echo -e "\e[3mitalic\e[0m"; echo -e "\e[4munderline\e[0m"; echo -e "\e[9mstrikethrough\e[0m"; echo -e "\e[31mHello World\e[0m"'
+alias check-font-weight='printf "\033[1mbold\033[0m\n\033[3mitalic\033[0m\n\033[4munderline\033[0m\n\033[9mstrikethrough\033[0m\n\033[31mHello World\033[0m\n"'
+alias test-font-weight='check-font-weight'
 function check-font-features() {
   echo "Common ligatures:"
   echo "==  !=  >=  <=  ===  ->  <-  =>  /*  */  ||  &&"

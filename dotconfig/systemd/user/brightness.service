@@ -1,6 +1,0 @@
-[Unit]
-Description=Set screen brightness
-
-[Service]
-Type=oneshot
-ExecStart=%h/.local/bin/set-brightness.sh

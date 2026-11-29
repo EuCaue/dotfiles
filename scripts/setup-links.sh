@@ -4,33 +4,16 @@ set -e
 DOTFILES_DIR="$HOME/dotfiles/dotconfig"
 CONFIG_DIR="$HOME/.config"
 
-echo
-echo "==> Systemd user units"
-
-SYSTEMD_SRC="$DOTFILES_DIR/systemd/user"
-SYSTEMD_DEST="$HOME/.config/systemd/user"
-
-mkdir -p "$SYSTEMD_DEST"
-
-for unit in "$SYSTEMD_SRC"/*; do
-  name="$(basename "$unit")"
-  dest="$SYSTEMD_DEST/$name"
-
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    echo "Already exists, skipping: $name"
-    continue
-  fi
-
-  echo "Linking: $name"
-  ln -s "$unit" "$dest"
-done
-
-systemctl --user daemon-reload || true
-systemctl --user enable --now limpante.timer || true
-
 link_dir() {
   local src="$DOTFILES_DIR/$1"
   local dest="$CONFIG_DIR/$1"
+  local force="${2:-}"
+
+  if [ -n "$force" ]; then
+    echo "Linking $1"
+    ln -sfnT "$src" "$dest"
+    return
+  fi
 
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     echo "Already exists, skipping: $dest"
@@ -44,6 +27,13 @@ link_dir() {
 link_file() {
   local src="$DOTFILES_DIR/$1"
   local dest="$2"
+  local force="${3:-}"
+
+  if [ -n "$force" ]; then
+    echo "Linking $(basename "$dest")"
+    ln -sfnT "$src" "$dest"
+    return
+  fi
 
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     echo "Already exists, skipping: $dest"
@@ -55,9 +45,46 @@ link_file() {
 }
 
 echo
+echo "==> Systemd user units"
+
+SYSTEMD_SRC="$DOTFILES_DIR/systemd/user"
+SYSTEMD_DEST="$HOME/.config/systemd/user"
+
+mkdir -p "$SYSTEMD_DEST"
+
+for unit in "$SYSTEMD_SRC"/*; do
+  name="$(basename "$unit")"
+  link_file "systemd/user/$name" "$SYSTEMD_DEST/$name" force
+done
+
+systemctl --user daemon-reload || true
+systemctl --user enable --now limpante.timer || true
+
+echo
 echo "==> Apps in .config"
 
 link_dir ghostty
+link_dir kitty
+
+# kitty generated files: ignored by git, so style.sh and the font preview never dirty the repo
+# seed them from the current settings instead of hardcoded names
+palette="$(awk -F"'" '/^palette[[:space:]]*=/ { gsub(/_/, "-", $2); print $2; exit }' "$DOTFILES_DIR/starship.toml" 2>/dev/null || true)"
+theme_src="$DOTFILES_DIR/kitty/themes/${palette}.conf"
+if [ ! -f "$theme_src" ]; then
+  theme_src="$(find "$DOTFILES_DIR/kitty/themes" -maxdepth 1 -name '*.conf' -print -quit 2>/dev/null)"
+fi
+if [ -n "$theme_src" ] && [ ! -f "$DOTFILES_DIR/kitty/theme.conf" ]; then
+  cp "$theme_src" "$DOTFILES_DIR/kitty/theme.conf"
+fi
+
+font="$(gsettings get org.gnome.desktop.interface monospace-font-name 2>/dev/null || true)"
+font="${font//\'/}"
+font="${font% [0-9]*}"
+[ -n "$font" ] || font="$(fc-match --format='%{family}\n' monospace 2>/dev/null | head -1)"
+if [ -n "$font" ] && [ ! -f "$DOTFILES_DIR/kitty/font-live.conf" ]; then
+  printf 'font_family %s\n' "$font" >"$DOTFILES_DIR/kitty/font-live.conf"
+fi
+
 link_dir nvim
 link_dir tmux
 link_dir yazi

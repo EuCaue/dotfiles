@@ -7,3 +7,6 @@
 **/.zcompdump
 node_modules
 __pycache__
+dotconfig/kitty/theme.conf
+dotconfig/kitty/font-live.conf
+dotconfig/opencode/plugins/

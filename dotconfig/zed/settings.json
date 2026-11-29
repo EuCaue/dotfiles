@@ -27,7 +27,7 @@
   "terminal": {
     "font_size": 18.0,
     "show_count_badge": true,
-    "font_family": "JetBrains Mono",
+    "font_family": "JuliaMono",
     "font_fallbacks": [
       "Symbols Nerd Font Mono",
     ]
@@ -114,7 +114,7 @@
       "provider": "opencode"
     }
   },
-  "buffer_font_family": "JetBrains Mono",
+  "buffer_font_family": "JuliaMono",
   "buffer_font_fallbacks": [
     "Android Emoji",
     "Twemoji"
@@ -210,6 +210,14 @@
         "source.fixAll.biome": true,
         "source.organizeImports.biome": true
       }
+    }
+  },
+  "context_servers": {
+    "browse": {
+      "command": "/home/caue/.local/bin/browse",
+      "args": [
+        "mcp"
+      ]
     }
   }
 }

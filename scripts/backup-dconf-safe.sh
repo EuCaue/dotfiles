@@ -61,6 +61,12 @@ BEGIN {
 keep { print }
 ' >"$tmp_file"
 
+if command -v gsettings >/dev/null 2>&1 &&
+   enabled_extensions="$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null)" &&
+   [[ -n "$enabled_extensions" && "$enabled_extensions" == \[* ]]; then
+  printf '\n[org/gnome/shell]\nenabled-extensions=%s\n' "$enabled_extensions" >>"$tmp_file"
+fi
+
 current_hash="$(sha256sum "$tmp_file")"
 current_hash="${current_hash%% *}"
 
