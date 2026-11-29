@@ -81,7 +81,6 @@ RPM_PACKAGES=(
   gnome-tweaks
   gnupg2
   golang-bin
-  jq
   kf5-kconfig-core
   kitty
   libevdev-devel
@@ -348,25 +347,69 @@ setup_cargo_packages() {
 }
 
 setup_zk() {
+  local ZK_VERSION=v0.15.7
+  local arch expected actual url tmp_dir zk_bin
+
   if has_cmd zk; then
     echo "zk already installed"
-    return
+    return 0
   fi
 
-  echo "==> Installing zk"
+  case "$(uname -m)" in
+    x86_64)
+      arch=amd64
+      expected=9339cf4643159cfc80ee6b9c232abf84076ea154a057bf8926eb71cab37d3abe
+      ;;
+    aarch64|arm64)
+      arch=arm64
+      expected=8404716171c04e131759feebb551e5946162732f20c178cc38099af10d0ce800
+      ;;
+    i386|i686)
+      arch=i386
+      expected=23d258328f1e04fb3669320e76836b69aea7e63ead313d37c20c3d6401dc25e6
+      ;;
+    *)
+      echo "warning: unsupported architecture for zk: $(uname -m); skipping" >&2
+      return 0
+      ;;
+  esac
 
-  local tmp_dir asset_url zk_bin
-  tmp_dir="$(mktemp -d)"
-  trap "rm -rf '$tmp_dir'" RETURN
+  url="https://github.com/zk-org/zk/releases/download/${ZK_VERSION}/zk-${ZK_VERSION}-linux-${arch}.tar.gz"
+  tmp_dir="$(mktemp -d)" || {
+    echo "warning: could not create temp dir for zk; skipping" >&2
+    return 0
+  }
+  trap 'rm -rf -- "$tmp_dir"' RETURN
 
-  asset_url="$(curl -fsSL https://api.github.com/repos/zk-org/zk/releases/latest \
-    | jq -r '.assets[] | select(.name | endswith("linux-amd64.tar.gz")) | .browser_download_url')"
+  echo "==> Installing zk ($arch)"
+  if ! curl -fsSL "$url" -o "$tmp_dir/zk.tar.gz"; then
+    echo "warning: zk download failed; skipping" >&2
+    return 0
+  fi
 
-  curl -fsSL "$asset_url" -o "$tmp_dir/zk.tar.gz"
-  tar -xzf "$tmp_dir/zk.tar.gz" -C "$tmp_dir"
+  actual="$(sha256sum "$tmp_dir/zk.tar.gz" | cut -d' ' -f1)" || {
+    echo "warning: zk checksum could not be computed; skipping" >&2
+    return 0
+  }
+  if [[ "$actual" != "$expected" ]]; then
+    echo "warning: zk checksum mismatch (expected $expected, got $actual); skipping" >&2
+    return 0
+  fi
+
+  if ! tar -xzf "$tmp_dir/zk.tar.gz" -C "$tmp_dir"; then
+    echo "warning: zk extraction failed; skipping" >&2
+    return 0
+  fi
+
   zk_bin="$(find "$tmp_dir" -type f -name zk -print -quit)"
-  mkdir -p "$HOME/.local/bin"
-  install -m 755 "$zk_bin" "$HOME/.local/bin/zk"
+  mkdir -p "$HOME/.local/bin" || {
+    echo "warning: could not create $HOME/.local/bin; skipping" >&2
+    return 0
+  }
+  if ! install -m 755 "$zk_bin" "$HOME/.local/bin/zk"; then
+    echo "warning: zk install failed; skipping" >&2
+    return 0
+  fi
 }
 
 ### Flatpak #############################################################
