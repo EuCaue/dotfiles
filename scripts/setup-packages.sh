@@ -68,17 +68,24 @@ RPM_PACKAGES=(
   boost-devel
   cmake
   curl
+  dconf
+  ddcutil
   eza
   fd-find
+  flatpak
   fzf
   gcc
   gcc-c++
   git
   git-delta
   gnome-tweaks
+  gnupg2
   golang-bin
+  jq
+  kf5-kconfig-core
   kitty
   libevdev-devel
+  libnotify
   libudev-devel
   lsd
   make
@@ -93,6 +100,8 @@ RPM_PACKAGES=(
   python3-tmuxp
   ripgrep
   tmux
+  wtype
+  xdg-user-dirs
   yaml-cpp-devel
   yazi
   zoxide
@@ -167,8 +176,9 @@ setup_zdotdir() {
 export ZDOTDIR="$HOME/.config/zsh"
 EOF
 
-  read -r -p "Do you want to switch your default shell to zsh? [y/N] " answer
-  [[ "$answer" =~ ^[yY]$ ]] && chsh -s "$(command -v zsh)" "$USER"
+  if read -r -p "Do you want to switch your default shell to zsh? [y/N] " answer && [[ "$answer" =~ ^[yY]$ ]]; then
+    chsh -s "$(command -v zsh)" "$USER"
+  fi
 }
 
 ### Interception tools ##################################################
@@ -327,7 +337,7 @@ setup_cargo_packages() {
   echo "==> Cargo packages"
 
   if has_cmd cargo; then
-    if ! has_cmd trashy; then
+    if ! has_cmd trash; then
       cargo install trashy
     else
       echo "trashy already installed"
@@ -335,6 +345,28 @@ setup_cargo_packages() {
   else
     echo "cargo not found, skipping cargo installs"
   fi
+}
+
+setup_zk() {
+  if has_cmd zk; then
+    echo "zk already installed"
+    return
+  fi
+
+  echo "==> Installing zk"
+
+  local tmp_dir asset_url zk_bin
+  tmp_dir="$(mktemp -d)"
+  trap "rm -rf '$tmp_dir'" RETURN
+
+  asset_url="$(curl -fsSL https://api.github.com/repos/zk-org/zk/releases/latest \
+    | jq -r '.assets[] | select(.name | endswith("linux-amd64.tar.gz")) | .browser_download_url')"
+
+  curl -fsSL "$asset_url" -o "$tmp_dir/zk.tar.gz"
+  tar -xzf "$tmp_dir/zk.tar.gz" -C "$tmp_dir"
+  zk_bin="$(find "$tmp_dir" -type f -name zk -print -quit)"
+  mkdir -p "$HOME/.local/bin"
+  install -m 755 "$zk_bin" "$HOME/.local/bin/zk"
 }
 
 ### Flatpak #############################################################
@@ -392,6 +424,7 @@ setup_flatpak_theme_access
 setup_rustup
 setup_cargo_packages
 setup_go_path
+setup_zk
 
 echo
 echo "==> Go tools"
