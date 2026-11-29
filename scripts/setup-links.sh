@@ -4,33 +4,16 @@ set -e
 DOTFILES_DIR="$HOME/dotfiles/dotconfig"
 CONFIG_DIR="$HOME/.config"
 
-echo
-echo "==> Systemd user units"
-
-SYSTEMD_SRC="$DOTFILES_DIR/systemd/user"
-SYSTEMD_DEST="$HOME/.config/systemd/user"
-
-mkdir -p "$SYSTEMD_DEST"
-
-for unit in "$SYSTEMD_SRC"/*; do
-  name="$(basename "$unit")"
-  dest="$SYSTEMD_DEST/$name"
-
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    echo "Already exists, skipping: $name"
-    continue
-  fi
-
-  echo "Linking: $name"
-  ln -s "$unit" "$dest"
-done
-
-systemctl --user daemon-reload || true
-systemctl --user enable --now limpante.timer || true
-
 link_dir() {
   local src="$DOTFILES_DIR/$1"
   local dest="$CONFIG_DIR/$1"
+  local force="${2:-}"
+
+  if [ -n "$force" ]; then
+    echo "Linking $1"
+    ln -sfnT "$src" "$dest"
+    return
+  fi
 
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     echo "Already exists, skipping: $dest"
@@ -44,6 +27,13 @@ link_dir() {
 link_file() {
   local src="$DOTFILES_DIR/$1"
   local dest="$2"
+  local force="${3:-}"
+
+  if [ -n "$force" ]; then
+    echo "Linking $(basename "$dest")"
+    ln -sfnT "$src" "$dest"
+    return
+  fi
 
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     echo "Already exists, skipping: $dest"
@@ -53,6 +43,22 @@ link_file() {
   echo "Linking $(basename "$dest")"
   ln -s "$src" "$dest"
 }
+
+echo
+echo "==> Systemd user units"
+
+SYSTEMD_SRC="$DOTFILES_DIR/systemd/user"
+SYSTEMD_DEST="$HOME/.config/systemd/user"
+
+mkdir -p "$SYSTEMD_DEST"
+
+for unit in "$SYSTEMD_SRC"/*; do
+  name="$(basename "$unit")"
+  link_file "systemd/user/$name" "$SYSTEMD_DEST/$name" force
+done
+
+systemctl --user daemon-reload || true
+systemctl --user enable --now limpante.timer || true
 
 echo
 echo "==> Apps in .config"
@@ -87,6 +93,24 @@ link_dir tmuxp
 link_dir zed
 link_dir opencode
 link_dir lazygit
+
+echo
+echo "==> Tmux resurrect seed"
+
+RESURRECT_DIR="$HOME/.local/share/tmux/resurrect"
+RESURRECT_SEED="$DOTFILES_DIR/tmux/resurrect/tmux_resurrect_20261129T004605.txt"
+RESURRECT_LAST="$RESURRECT_DIR/last"
+
+mkdir -p "$RESURRECT_DIR"
+
+# Never overwrite a snapshot the user already has
+if [ -z "$(find "$RESURRECT_DIR" -maxdepth 1 -name 'tmux_resurrect_*.txt' -print -quit 2>/dev/null)" ]; then
+  cp "$RESURRECT_SEED" "$RESURRECT_DIR/"
+fi
+
+if [ ! -L "$RESURRECT_LAST" ] || [ ! -e "$RESURRECT_LAST" ]; then
+  ln -sfn "$(basename "$RESURRECT_SEED")" "$RESURRECT_LAST"
+fi
 
 echo
 echo "==> Starship"
