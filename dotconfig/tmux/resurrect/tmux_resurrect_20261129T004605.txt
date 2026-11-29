@@ -1,51 +1,51 @@
-pane	blog	1	1	:*	1	OC | Fluxo de code review para agentes via…	:/home/caue/code/blog	1	zsh	:
-pane	capacitare	1	1	:*	1	fedora-house	:/home/caue/code/capacitare	1	zsh	:zsh
-pane	capacitare	2	0	:	1	fedora-house	:/home/caue/code/capacitare	1	zsh	:zsh
-pane	capacitare	3	0	:	1	fedora-house	:/home/caue/code/capacitare	1	zsh	:
-pane	capacitare	4	0	:-	1	fedora-house	:/home/caue/code/capacitare	1	zsh	:
-pane	capacitare	5	0	:	1	fedora-house	:/home/caue/code/capacitare	1	zsh	:
-pane	capacitare	6	0	:	1	fedora-house	:/home/caue/code/capacitare	1	zsh	:
-pane	capacitare	7	0	:	1	fedora-house	:/home/caue/code/capacitare	1	zsh	:zsh
-pane	caue	1	0	:-	1	claude · resume	:/home/caue	1	zsh	:
-pane	caue	2	1	:*	1	fedora-house	:/home/caue	1	ssh	:ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no caue@100.73.38.70
-pane	caue	3	0	:	1	fedora-house	:/home/caue	1	zsh	:
-pane	caue	4	0	:	1	fedora-house	:/home/caue	1	zsh	:
-pane	dev-premium	1	1	:*	1	✳ Melhorias nas LPs de exemplos	:/home/caue/code/dev-premium	1	zsh	:
-pane	dev-premium	2	0	:-	1	fedora-house	:/home/caue/code/dev-premium	1	zsh	:
-pane	dev-premium	3	0	:	1	fedora-house	:/home/caue/code/dev-premium	1	zsh	:
-pane	dotfiles	1	1	:*	1	OpenCode	:/home/caue/dotfiles	1	zsh	:
-pane	dotfiles	2	0	:-	1	fedora-house	:/home/caue/dotfiles	1	zsh	:
-pane	dotfiles	3	0	:	1	fedora-house	:/home/caue/dotfiles/dotconfig	1	zsh	:
-pane	flexa	1	1	:*	1	flatpak-builder: Exporting to repository	:/home/caue/code/flexa	1	zsh	:
-pane	flexa	2	0	:-	1	flatpak-builder: Exporting to repository	:/home/caue/code/flexa	1	zsh	:
-pane	flexa	3	0	:	1	fedora-house	:/home/caue/code/flexa	1	zsh	:
-pane	flexa	4	0	:	1	fedora-house	:/home/caue/code/flexa	1	zsh	:
-pane	freelancer-template	1	1	:*	1	fedora-house	:/home/caue/code/freela	1	zsh	:
-pane	freelancer-template	2	0	:	1	fedora-house	:/home/caue/code/freela	1	zsh	:
-pane	freelancer-template	3	0	:	1	fedora-house	:/home/caue/code/freela	1	zsh	:
-pane	freelancer-template	4	0	:-	1	fedora-house	:/home/caue/code/freela	1	zsh	:
-pane	landing-page-quick-lofi	1	1	:*	1	fedora-house	:/home/caue/code/landing-page-quick-lofi	1	zsh	:
-pane	landing-page-quick-lofi	2	0	:	1	fedora-house	:/home/caue/code/landing-page-quick-lofi	1	zsh	:
-pane	landing-page-quick-lofi	3	0	:-	1	fedora-house	:/home/caue/code/landing-page-quick-lofi	1	zsh	:
-pane	prototypes	1	1	:*	1	:/home/caue/code/prototypes	1	zsh	13261	:/usr/libexec/gnome-session-init-worker gnome
-pane	prototypes	2	0	:-	1	fedora-house	:/home/caue/code/prototypes	1	zsh	:
-pane	quick-lofi	1	0	:-	1	fedora-house	:/home/caue/code/quick-lofi	1	zsh	:zsh
-pane	quick-lofi	2	1	:*	1	✳ AT-SPI em PRs de fork	:/home/caue/code/quick-lofi	1	claude	:claude --resume
-pane	quick-lofi	3	0	:	1	fedora-house	:/home/caue/code/quick-lofi	1	zsh	:
-pane	quick-lofi	4	0	:	1	fedora-house	:/home/caue/code/quick-lofi	1	zsh	:
-pane	quick-lofi	5	0	:	1	fedora-house	:/home/caue/code/quick-lofi	1	zsh	:
-pane	quick-lofi	6	0	:	1	fedora-house	:/home/caue/code/quick-lofi	1	zsh	:zsh
-pane	quick-lofi	7	0	:	1	fedora-house	:/home/caue/code/quick-lofi	1	zsh	:
-pane	scratch	1	1	:*	1	fedora-house	:/home/caue	1	zsh	:
-pane	scrolled	1	1	:*	1	fedora-house	:/home/caue/code/scrolled	1	zsh	:
-pane	scrolled	2	0	:	1	fedora-house	:/home/caue/code/scrolled	1	zsh	:
-pane	scrolled	3	0	:-	1	fedora-house	:/home/caue/code/scrolled	1	zsh	:
-pane	work	1	1	:*	1	fedora-house	:/home/caue/Documents/work	1	zsh	:
-pane	zk	1	0	:	1	fedora-house	:/home/caue/Documents/zk	1	zsh	:
-pane	zk	2	1	:*	1	INBOX.md (~/Documents/zk) - Nvim	:/home/caue/Documents/zk	1	nvim	:/home/caue/.local/share/bob/v0.12.0/bin/nvim INBOX.md
-pane	zk	3	0	:-	1	2026-11-07.md (~/Documents/zk/journal) - Nvim	:/home/caue/Documents/zk	1	zsh	:
-pane	zk	4	0	:	1	OC | Notes Instead of Today	:/home/caue/Documents/zk	1	zsh	:
-pane	zk	5	0	:	1	fedora-house	:/home/caue/Documents/notes	1	zsh	:
+pane	blog	1	1	:*	1	OC | Fluxo de code review para agentes via…	:/home/user/code/blog	1	zsh	:
+pane	capacitare	1	1	:*	1	fedora-house	:/home/user/code/capacitare	1	zsh	:zsh
+pane	capacitare	2	0	:	1	fedora-house	:/home/user/code/capacitare	1	zsh	:zsh
+pane	capacitare	3	0	:	1	fedora-house	:/home/user/code/capacitare	1	zsh	:
+pane	capacitare	4	0	:-	1	fedora-house	:/home/user/code/capacitare	1	zsh	:
+pane	capacitare	5	0	:	1	fedora-house	:/home/user/code/capacitare	1	zsh	:
+pane	capacitare	6	0	:	1	fedora-house	:/home/user/code/capacitare	1	zsh	:
+pane	capacitare	7	0	:	1	fedora-house	:/home/user/code/capacitare	1	zsh	:zsh
+pane	caue	1	0	:-	1	claude · resume	:/home/user	1	zsh	:
+pane	caue	2	1	:*	1	fedora-house	:/home/user	1	zsh	:zsh
+pane	caue	3	0	:	1	fedora-house	:/home/user	1	zsh	:
+pane	caue	4	0	:	1	fedora-house	:/home/user	1	zsh	:
+pane	dev-premium	1	1	:*	1	✳ Melhorias nas LPs de exemplos	:/home/user/code/dev-premium	1	zsh	:
+pane	dev-premium	2	0	:-	1	fedora-house	:/home/user/code/dev-premium	1	zsh	:
+pane	dev-premium	3	0	:	1	fedora-house	:/home/user/code/dev-premium	1	zsh	:
+pane	dotfiles	1	1	:*	1	OpenCode	:/home/user/dotfiles	1	zsh	:
+pane	dotfiles	2	0	:-	1	fedora-house	:/home/user/dotfiles	1	zsh	:
+pane	dotfiles	3	0	:	1	fedora-house	:/home/user/dotfiles/dotconfig	1	zsh	:
+pane	flexa	1	1	:*	1	flatpak-builder: Exporting to repository	:/home/user/code/flexa	1	zsh	:
+pane	flexa	2	0	:-	1	flatpak-builder: Exporting to repository	:/home/user/code/flexa	1	zsh	:
+pane	flexa	3	0	:	1	fedora-house	:/home/user/code/flexa	1	zsh	:
+pane	flexa	4	0	:	1	fedora-house	:/home/user/code/flexa	1	zsh	:
+pane	freelancer-template	1	1	:*	1	fedora-house	:/home/user/code/freela	1	zsh	:
+pane	freelancer-template	2	0	:	1	fedora-house	:/home/user/code/freela	1	zsh	:
+pane	freelancer-template	3	0	:	1	fedora-house	:/home/user/code/freela	1	zsh	:
+pane	freelancer-template	4	0	:-	1	fedora-house	:/home/user/code/freela	1	zsh	:
+pane	landing-page-quick-lofi	1	1	:*	1	fedora-house	:/home/user/code/landing-page-quick-lofi	1	zsh	:
+pane	landing-page-quick-lofi	2	0	:	1	fedora-house	:/home/user/code/landing-page-quick-lofi	1	zsh	:
+pane	landing-page-quick-lofi	3	0	:-	1	fedora-house	:/home/user/code/landing-page-quick-lofi	1	zsh	:
+pane	prototypes	1	1	:*	1	:/home/user/code/prototypes	1	zsh	13261	:/usr/libexec/gnome-session-init-worker gnome
+pane	prototypes	2	0	:-	1	fedora-house	:/home/user/code/prototypes	1	zsh	:
+pane	quick-lofi	1	0	:-	1	fedora-house	:/home/user/code/quick-lofi	1	zsh	:zsh
+pane	quick-lofi	2	1	:*	1	✳ AT-SPI em PRs de fork	:/home/user/code/quick-lofi	1	claude	:claude --resume
+pane	quick-lofi	3	0	:	1	fedora-house	:/home/user/code/quick-lofi	1	zsh	:
+pane	quick-lofi	4	0	:	1	fedora-house	:/home/user/code/quick-lofi	1	zsh	:
+pane	quick-lofi	5	0	:	1	fedora-house	:/home/user/code/quick-lofi	1	zsh	:
+pane	quick-lofi	6	0	:	1	fedora-house	:/home/user/code/quick-lofi	1	zsh	:zsh
+pane	quick-lofi	7	0	:	1	fedora-house	:/home/user/code/quick-lofi	1	zsh	:
+pane	scratch	1	1	:*	1	fedora-house	:/home/user	1	zsh	:
+pane	scrolled	1	1	:*	1	fedora-house	:/home/user/code/scrolled	1	zsh	:
+pane	scrolled	2	0	:	1	fedora-house	:/home/user/code/scrolled	1	zsh	:
+pane	scrolled	3	0	:-	1	fedora-house	:/home/user/code/scrolled	1	zsh	:
+pane	work	1	1	:*	1	fedora-house	:/home/user/Documents/work	1	zsh	:
+pane	zk	1	0	:	1	fedora-house	:/home/user/Documents/zk	1	zsh	:
+pane	zk	2	1	:*	1	INBOX.md (~/Documents/zk) - Nvim	:/home/user/Documents/zk	1	nvim	:/home/user/.local/share/bob/v0.12.0/bin/nvim INBOX.md
+pane	zk	3	0	:-	1	2026-11-07.md (~/Documents/zk/journal) - Nvim	:/home/user/Documents/zk	1	zsh	:
+pane	zk	4	0	:	1	OC | Notes Instead of Today	:/home/user/Documents/zk	1	zsh	:
+pane	zk	5	0	:	1	fedora-house	:/home/user/Documents/notes	1	zsh	:
 window	blog	1	:zsh	1	:*	{"V":2,"L":{"t":"p","w":174,"h":36,"x":0,"y":0,"a":true,"i":1,"I":"%4"}}	:
 window	capacitare	1	:editor	1	:*	{"V":2,"L":{"t":"p","w":174,"h":36,"x":0,"y":0,"a":true,"i":1,"I":"%2"}}	off
 window	capacitare	2	:dev	0	:	{"V":2,"L":{"t":"p","w":174,"h":36,"x":0,"y":0,"a":true,"i":1,"I":"%3"}}	off
@@ -55,7 +55,7 @@ window	capacitare	5	:opencode	0	:	{"V":2,"L":{"t":"p","w":174,"h":36,"x":0,"y":0
 window	capacitare	6	:git	0	:	{"V":2,"L":{"t":"p","w":174,"h":36,"x":0,"y":0,"a":true,"i":1,"I":"%12"}}	off
 window	capacitare	7	:opencode	0	:	{"V":2,"L":{"t":"p","w":174,"h":36,"x":0,"y":0,"a":true,"i":1,"I":"%22"}}	off
 window	caue	1	:zsh	0	:-	{"V":2,"L":{"t":"p","w":195,"h":44,"x":0,"y":0,"a":true,"i":1,"I":"%0"}}	:
-window	caue	2	:ssh	1	:*	{"V":2,"L":{"t":"p","w":195,"h":44,"x":0,"y":0,"a":true,"i":1,"I":"%8"}}	:
+window	caue	2	:zsh	1	:*	{"V":2,"L":{"t":"p","w":195,"h":44,"x":0,"y":0,"a":true,"i":1,"I":"%8"}}	:
 window	caue	3	:zsh	0	:	{"V":2,"L":{"t":"p","w":195,"h":44,"x":0,"y":0,"a":true,"i":1,"I":"%9"}}	:
 window	caue	4	:zsh	0	:	{"V":2,"L":{"t":"p","w":195,"h":44,"x":0,"y":0,"a":true,"i":1,"I":"%10"}}	:
 window	dev-premium	1	:zsh	1	:*	{"V":2,"L":{"t":"p","w":174,"h":36,"x":0,"y":0,"a":true,"i":1,"I":"%11"}}	:

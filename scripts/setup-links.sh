@@ -104,12 +104,18 @@ RESURRECT_LAST="$RESURRECT_DIR/last"
 mkdir -p "$RESURRECT_DIR"
 
 # Never overwrite a snapshot the user already has
+seeded=false
 if [ -z "$(find "$RESURRECT_DIR" -maxdepth 1 -name 'tmux_resurrect_*.txt' -print -quit 2>/dev/null)" ]; then
   cp "$RESURRECT_SEED" "$RESURRECT_DIR/"
+  seeded=true
 fi
 
 if [ ! -L "$RESURRECT_LAST" ] || [ ! -e "$RESURRECT_LAST" ]; then
-  ln -sfn "$(basename "$RESURRECT_SEED")" "$RESURRECT_LAST"
+  target="$(basename "$RESURRECT_SEED")"
+  if [ "$seeded" != true ]; then
+    target="$(find "$RESURRECT_DIR" -maxdepth 1 -name 'tmux_resurrect_*.txt' -printf '%T@ %f\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)"
+  fi
+  [ -n "$target" ] && ln -sfn "$target" "$RESURRECT_LAST"
 fi
 
 echo
