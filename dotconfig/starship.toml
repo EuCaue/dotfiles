@@ -1,7 +1,7 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 add_newline = true
-palette = 'adwaita_dark'
+palette = 'adwaita_light'
 
 format = """
 $os\
