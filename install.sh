@@ -49,8 +49,6 @@ run setup-gnome-shortcuts.sh
 run setup-fonts.sh
 run setup-browser-policies.sh
 
-systemctl --user disable --now brightness.service brightness.timer 2>/dev/null || true
-
 run setup-agents.sh
 
 if [ -t 0 ] && [ -x "$SCRIPTS_DIR/setup-optional-deps.sh" ]; then
