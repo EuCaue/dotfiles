@@ -5,8 +5,15 @@ echo "==> Setup GNOME shortcuts"
 
 GNOME_SETTINGS_FILE="$HOME/dotfiles/dotconfig/gnome-settings-safe.conf"
 
-if [ -f "$GNOME_SETTINGS_FILE" ]; then
-  echo "==> Shortcuts covered by $(basename "$GNOME_SETTINGS_FILE"), skipping"
+FORCE=0
+for arg in "$@"; do
+  case "$arg" in
+    -f|--force) FORCE=1 ;;
+  esac
+done
+
+if [ "$FORCE" -eq 0 ] && [ -f "$GNOME_SETTINGS_FILE" ]; then
+  echo "==> Shortcuts covered by $(basename "$GNOME_SETTINGS_FILE"), skipping (use --force to override)"
   exit 0
 fi
 
