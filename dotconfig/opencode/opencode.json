@@ -1,6 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["~/.config/opencode/output-style.md"],
+  "instructions": [
+    "~/.config/opencode/output-style.md"
+  ],
   "plugins": [
     "@dietrichgebert/ponytail",
     "superpowers@git+https://github.com/obra/superpowers.git"
@@ -8,7 +10,11 @@
   "update": "auto",
   "shell": "zsh",
   "watcher": {
-    "ignore": ["node_modules/**", "dist/**", ".git/**"]
+    "ignore": [
+      "node_modules/**",
+      "dist/**",
+      ".git/**"
+    ]
   },
   "lsp": true,
   "formatter": true,
@@ -114,22 +120,30 @@
     "servers": {
       "browse": {
         "type": "local",
-        "command": ["/home/caue/.local/bin/browse", "mcp"],
+        "command": [
+          "/home/caue/.local/bin/browse",
+          "mcp"
+        ],
         "environment": {
           "OPENCODE_BROWSER_RUNTIME": "auto-update"
         }
       },
       "shadcn": {
         "type": "local",
-        "command": ["bunx", "shadcn@4.10.0", "mcp"]
+        "command": [
+          "bunx",
+          "shadcn@4.10.0",
+          "mcp"
+        ]
       },
       "playwright": {
         "type": "local",
-        "command": ["npx", "-y", "@playwright/mcp@latest", "--headless"]
-      },
-      "open-computer-use": {
-        "type": "local",
-        "command": ["open-computer-use", "mcp"]
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@latest",
+          "--headless"
+        ]
       }
     }
   },

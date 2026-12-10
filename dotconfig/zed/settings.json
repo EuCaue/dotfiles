@@ -27,7 +27,7 @@
   "terminal": {
     "font_size": 18.0,
     "show_count_badge": true,
-    "font_family": "JuliaMono",
+    "font_family": "Mona Sans Mono",
     "font_fallbacks": [
       "Symbols Nerd Font Mono",
     ]
@@ -114,7 +114,7 @@
       "provider": "opencode"
     }
   },
-  "buffer_font_family": "JuliaMono",
+  "buffer_font_family": "Mona Sans Mono",
   "buffer_font_fallbacks": [
     "Android Emoji",
     "Twemoji"
