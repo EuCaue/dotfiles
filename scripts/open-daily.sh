@@ -1,32 +1,48 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# atalho do GNOME herda PATH mínimo; zk e afins vivem em ~/.local/bin
+export PATH="$HOME/.local/bin:$PATH"
+
+vault=${ZK_NOTEBOOK_DIR:-$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME/Documents")/zk}
+export ZK_NOTEBOOK_DIR="$vault"
+
 session=${ZK_SESSION:-zk}
 window=${ZK_WINDOW:-daily}
-target="$session:$window"
-file=$("$HOME/Documents/zk/scripts/zk-todo" open)
+target=$session:$window
+file=$(python3 "$vault/scripts/zk-todo" open)
+current() { tmux display-message -p -t "$target" '#{pane_current_command}'; }
 
+created_session=false
 if ! tmux has-session -t "$session" 2>/dev/null; then
   tmuxp load -d "$HOME/.config/tmuxp/$session.yaml"
+  created_session=true
 fi
 
-created=false
-if ! tmux list-windows -t "$session" -F '#{window_name}' | grep -qx "$window"; then
-  tmux new-window -t "$session" -n "$window"
-  created=true
+window_existed=true
+if ! tmux list-windows -t "$session" -F '#{window_name}' | grep -Fqx -- "$window"; then
+  tmux new-window -t "$session" -n "$window" -c "$vault"
+  window_existed=false
 fi
 
-if [ "$created" = true ]; then
-  tmux send-keys -t "$target" "nvim +'/##.*Today' +'nohlsearch' \"$file\"" Enter
+# tmuxp sobe os panes de forma assíncrona: espera o nvim antes de digitar
+if [ "$created_session" = true ] && [ "$window_existed" = true ]; then
+  for _ in {1..15}; do
+    [ "$(current)" = nvim ] && break
+    sleep 0.2
+  done
+fi
+
+if [ "$(current)" = nvim ]; then
+  vim_file=${file//\'/\'\'}
+  tmux send-keys -t "$target" Escape
+  tmux send-keys -l -t "$target" ":execute 'edit ' . fnameescape('$vim_file')"
+  tmux send-keys -t "$target" Enter
+  tmux send-keys -l -t "$target" ":nohlsearch"
+  tmux send-keys -t "$target" Enter
 else
-  current=$(tmux display-message -p -t "$target" '#{pane_current_command}')
-  if [ "$current" = "nvim" ]; then
-    tmux send-keys -t "$target" Escape
-    tmux send-keys -t "$target" ":edit $file" Enter
-    tmux send-keys -t "$target" ":nohlsearch" Enter
-  else
-    tmux send-keys -t "$target" "nvim +'/##.*Today' +'nohlsearch' \"$file\"" Enter
-  fi
+  tmux send-keys -l -t "$target" "$(printf '%q ' nvim "$file" +'/##.*Today' +'nohlsearch')"
+  tmux send-keys -t "$target" Enter
 fi
 
 if [ -n "${TMUX:-}" ]; then
