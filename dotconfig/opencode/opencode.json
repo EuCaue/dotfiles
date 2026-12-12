@@ -128,6 +128,10 @@
           "OPENCODE_BROWSER_RUNTIME": "auto-update"
         }
       },
+      "vercel": {
+        "type": "remote",
+        "url": "https://mcp.vercel.com"
+      },
       "shadcn": {
         "type": "local",
         "command": [
@@ -148,6 +152,7 @@
     }
   },
   "experimental": {
-    "mcp_skills": true
+    "mcp_skills": true,
+    "mcp_apps": true
   }
 }
