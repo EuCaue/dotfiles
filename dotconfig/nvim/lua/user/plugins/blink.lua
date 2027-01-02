@@ -63,6 +63,9 @@ return {
       },
       menu = {
         max_height = 15,
+        auto_show = function()
+          return vim.g.autocomplete
+        end,
         draw = {
           padding = { 0, 1 },
           gap = 1,

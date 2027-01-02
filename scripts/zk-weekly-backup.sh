@@ -18,13 +18,7 @@ if [ "${DRY_RUN:-0}" = "1" ]; then
   exit 0
 fi
 
-git add -A -- . \
-  ':!.sync_*' \
-  ':!.nextcloudsync.log' \
-  ':!.obsidian/workspace.json' \
-  ':!.obsidian/workspace-mobile.json' \
-  ':!.trash' \
-  ':!.zk/notebook.db'
+git add -A -- .
 
 if git diff --cached --quiet; then
   echo "[$now] nothing to commit"

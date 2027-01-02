@@ -177,6 +177,11 @@ map("n", "<leader>ta", function()
   vim.g.async_format = not vim.g.async_format
 end, get_opts("toggle async format"))
 
+map("n", "<leader>tA", function()
+  vim.g.autocomplete = not vim.g.autocomplete
+  print("autocomplete: " .. (vim.g.autocomplete and "on" or "off"))
+end, get_opts("toggle auto complete menu"))
+
 map("n", "<leader>tb", "<cmd>Transparent<cr>", get_opts("toggle background"))
 
 map("n", "<leader>tt", function()

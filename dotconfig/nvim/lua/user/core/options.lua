@@ -8,6 +8,9 @@ vim.fn.setreg("s", "]sz=1\r")
 g.mapleader = " "
 g.maplocalleader = " "
 
+-- auto complete menu
+g.autocomplete = false
+
 -- autoformat
 g.autoformat = false
 
@@ -30,7 +33,7 @@ vim.cmd(
 g.bigfile_size = 1024 * 1024 * 1.5 -- 1.5 MB
 opt.autowrite = true -- Enable auto write
 opt.autoread = true -- Enable auto read
-opt.background = "light"
+opt.background = "dark"
 opt.backup = false -- creates a backup file
 opt.colorcolumn = "" -- colorcolumn
 opt.completeopt = "menu,menuone,noinsert,noselect"

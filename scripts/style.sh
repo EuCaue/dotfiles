@@ -7,13 +7,13 @@ set -o pipefail
 # light
 DEFAULT_CURSOR_LIGHT="Adwhite"
 DEFAULT_CURSOR_SIZE_LIGHT=24
-DEFAULT_BACKGROUND_LIGHT="$XDG_PICTURES_DIR/wallpapers/wallhaven-6k6g9q.png"
+DEFAULT_BACKGROUND_LIGHT="$XDG_PICTURES_DIR/wallpapers/wallhaven-13q9mg.jpg"
 DEFAULT_BRIGHTNESS_LIGHT=45
 
 # dark
 DEFAULT_CURSOR_DARK="Adwaita"
 DEFAULT_CURSOR_SIZE_DARK=24
-DEFAULT_BACKGROUND_DARK="$XDG_PICTURES_DIR/wallpapers/wallhaven-qrlwql.png"
+DEFAULT_BACKGROUND_DARK="$XDG_PICTURES_DIR/wallpapers/wallhaven-ogylom.png"
 
 DEFAULT_BRIGHTNESS_DARK=70
 
@@ -151,7 +151,7 @@ if [[ "$MODE" == "dark" ]]; then
   gsettings set org.gnome.desktop.interface gtk-theme "'adw-gtk3-dark'"
   set-cursor-theme "$CURSOR"
   set-cursor-size "$SIZE"
-  # gsettings set org.gnome.desktop.background picture-uri-dark "file://$BACKGROUND"
+  gsettings set org.gnome.desktop.background picture-uri-dark "file://$BACKGROUND"
   sed -i 's/^opt\.background = "light"$/opt.background = "dark"/' "$HOME/.config/nvim/lua/user/core/options.lua"
   sed -i "s/^palette = 'adwaita_light'\$/palette = 'adwaita_dark'/" "$HOME/dotfiles/dotconfig/starship.toml"
   cp "$HOME/dotfiles/dotconfig/kitty/themes/adwaita-dark.conf" "$HOME/dotfiles/dotconfig/kitty/theme.conf"
@@ -164,7 +164,7 @@ else
   gsettings set org.gnome.desktop.interface gtk-theme "'adw-gtk3'"
   set-cursor-theme "$CURSOR"
   set-cursor-size "$SIZE"
-  # gsettings set org.gnome.desktop.background picture-uri "file://$BACKGROUND"
+  gsettings set org.gnome.desktop.background picture-uri "file://$BACKGROUND"
   sed -i 's/^opt\.background = "dark"$/opt.background = "light"/' "$HOME/.config/nvim/lua/user/core/options.lua"
   sed -i "s/^palette = 'adwaita_dark'\$/palette = 'adwaita_light'/" "$HOME/dotfiles/dotconfig/starship.toml"
   cp "$HOME/dotfiles/dotconfig/kitty/themes/adwaita-light.conf" "$HOME/dotfiles/dotconfig/kitty/theme.conf"

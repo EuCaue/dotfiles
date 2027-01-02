@@ -292,9 +292,9 @@ function update-cursor() {
   set-cursor-theme "$theme"
   set-cursor-size "$size"
 }
-alias get-cursor-theme='gsettings get org.gnome.desktop.interface cursor-theme'
-alias get-cursor-size='gsettings get org.gnome.desktop.interface cursor-size'
-alias check-font-weight='printf "\033[1mbold\033[0m\n\033[3mitalic\033[0m\n\033[4munderline\033[0m\n\033[9mstrikethrough\033[0m\n\033[31mHello World\033[0m\n"'
+get-cursor-theme() { gsettings get org.gnome.desktop.interface cursor-theme }
+get-cursor-size() { gsettings get org.gnome.desktop.interface cursor-size }
+check-font-weight() { printf "\033[1mbold\033[0m\n\033[3mitalic\033[0m\n\033[4munderline\033[0m\n\033[9mstrikethrough\033[0m\n\033[31mHello World\033[0m\n" }
 alias test-font-weight='check-font-weight'
 function check-font-features() {
   echo "Common ligatures:"

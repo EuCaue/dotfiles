@@ -27,7 +27,7 @@
   "terminal": {
     "font_size": 18.0,
     "show_count_badge": true,
-    "font_family": "JuliaMono",
+    "font_family": "0xProto",
     "font_fallbacks": [
       "Symbols Nerd Font Mono",
     ]
@@ -114,7 +114,7 @@
       "provider": "opencode"
     }
   },
-  "buffer_font_family": "JuliaMono",
+  "buffer_font_family": "0xProto",
   "buffer_font_fallbacks": [
     "Android Emoji",
     "Twemoji"
@@ -218,6 +218,11 @@
       "args": [
         "mcp"
       ]
+    },
+    "browseros-neo": {
+      "url": "http://127.0.0.1:9010/mcp",
+      "source": "custom",
+      "enabled": true
     }
   }
 }

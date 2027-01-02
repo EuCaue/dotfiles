@@ -2,17 +2,17 @@ session_name: zk
 start_directory: ${XDG_DOCUMENTS_DIR}/zk
 
 windows:
-  - window_name: zk
+  - window_name: daily
     panes:
-      - zsh
+      - nvim +'/##.*Today' +'nohlsearch' "$(zk-todo open)"
 
   - window_name: INBOX
     panes:
       - nvim INBOX.md
 
-  - window_name: daily
+  - window_name: zk
     panes:
-      - nvim +'/##.*Today' +'nohlsearch' "$(zk-todo open)"
+      - zsh
 
   - window_name: zk-2
     panes:
